@@ -52,6 +52,10 @@ ENV NODE_ENV=production \
     CACHE_DIR=/tmp/file-extract-cache \
     OMP_THREAD_LIMIT=1 \
     PORT=3000
+# В runtime используется только Node; npm, npx, Corepack и Yarn нужны на этапе deps.
+# Исключаем их транзитивные уязвимые пакеты и неиспользуемые CLI из конечного образа.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-v1.22.22 \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY src ./src
