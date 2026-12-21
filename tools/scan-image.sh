@@ -19,8 +19,8 @@ image="${1:-}"
 out="${2:-scan-out}"
 severity="${SCAN_SEVERITY:-HIGH,CRITICAL}"
 exit_code="${SCAN_EXIT:-1}"
-# Trivy 0.76.2 (2026-11-05). Обновлять осознанно: новый digest — в этот файл, строка ниже.
-trivy_image="${TRIVY_IMAGE:-ghcr.io/aquasecurity/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb}"
+# Trivy 0.77.0 (2026-12-01). Обновлять осознанно: новый digest — в этот файл, строка ниже.
+trivy_image="${TRIVY_IMAGE:-ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36}"
 
 command -v docker >/dev/null || { echo 'scan-image: нужен docker' >&2; exit 2; }
 docker image inspect "$image" >/dev/null 2>&1 || docker pull -q -- "$image" >/dev/null || { echo "scan-image: образа нет: $image" >&2; exit 2; }

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Сервис разбора файлов. Две стадии: зависимости (только prod) и финальный образ с программами
 # разбора. Код запускается напрямую через `node --experimental-strip-types` — сборки нет.
-# Базовый образ закреплён по digest (node:22-slim на 2026-10-24): тег двигается, digest — нет.
+# Базовый образ закреплён по digest (node:22-slim на 2026-12-21): тег двигается, digest — нет.
 # Обновляет digest Dependabot (.github/dependabot.yml, экосистема docker).
 #
 # СЕТЬ: программы разбора открывают чужие документы, и LibreOffice умеет ходить по ссылкам из
@@ -10,13 +10,13 @@
 # `--network none`). `unshare -n` внутри контейнера не используем: без CAP_SYS_ADMIN (а мы
 # сбрасываем все права) и при стандартном seccomp Docker он не работает.
 
-FROM node:22-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d AS deps
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS deps
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --prod --frozen-lockfile
 
-FROM node:22-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d AS runtime
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS runtime
 WORKDIR /app
 # Программы разбора (перенесено из ai-price-import): текст PDF, Office → текст/CSV, OCR с языками
 # rus+bel+kaz+eng. fonts-dejavu-core — чтобы LibreOffice было чем рисовать кириллицу.
@@ -52,6 +52,10 @@ ENV NODE_ENV=production \
     CACHE_DIR=/tmp/file-extract-cache \
     OMP_THREAD_LIMIT=1 \
     PORT=3000
+# В runtime используется только Node; npm, npx, Corepack и Yarn нужны на этапе deps.
+# Исключаем их транзитивные уязвимые пакеты и неиспользуемые CLI из конечного образа.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-v1.22.22 \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY src ./src
