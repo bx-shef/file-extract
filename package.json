@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Сервис разбора файлов: текст и таблицы из PDF, Office, картинок и текстовых файлов",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "packageManager": "pnpm@10.34.10",
   "scripts": {
     "start": "node --experimental-strip-types src/main.ts",
@@ -17,7 +19,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.8",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }
